@@ -105,19 +105,21 @@ npm install
 Create `.env`:
 
 ```env
+# Client-safe (public by design — these are embedded in the JS bundle)
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-OPENAI_API_KEY=sk-...                    # Server-side (Vercel)
-VITE_MAPBOX_TOKEN=pk.eyJ1...             # Maps
+VITE_SUPABASE_ANON_KEY=your-anon-key     # Protected by RLS
+VITE_MAPBOX_TOKEN=pk.eyJ1...             # Add domain restriction in Mapbox dashboard
+VITE_MAP_PROVIDER=mapbox                 # Optional: mapbox | maptiler | google
 
-# Optional
-VITE_OPENAI_API_KEY=sk-...              # Local dev fallback
-VITE_ANTHROPIC_API_KEY=sk-ant-...       # AI fallback
-VITE_GEMINI_API_KEY=AIza...             # AI fallback
-VITE_LULU_API_KEY=...                   # Photo book printing
-VITE_THANKS_IO_API_KEY=...             # Postcard printing
-VITE_MAP_PROVIDER=mapbox               # mapbox | maptiler | google
+# Server-side ONLY — never add a VITE_ prefix to any of these.
+# Vite bakes all VITE_* vars into the public bundle (see SECURITY_TODO.md).
+# Set in Vercel env vars; used by /api/generate and /api/refine.
+OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...             # Fallback
+GEMINI_API_KEY=AIza...                   # Fallback
 ```
+
+See `.env.example` for the full list including print-provider keys.
 
 ```bash
 npm run dev    # Local development

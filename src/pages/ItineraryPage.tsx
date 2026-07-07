@@ -97,6 +97,8 @@ function OptionCard({
     >
       <button
         onClick={onSelect}
+        aria-label={`Vote for ${option.title}`}
+        aria-pressed={selected}
         className="w-6 h-6 rounded-full border-2 flex-shrink-0 mt-0.5 flex items-center justify-center active:opacity-70"
         style={{
           borderColor: selected ? "var(--td-accent)" : "var(--td-fill)",
@@ -787,6 +789,7 @@ export default function ItineraryPage() {
           <div className="flex items-center justify-between px-4 pt-3">
             <button
               onClick={() => navigate("/home")}
+              aria-label="Back to home"
               className="w-9 h-9 rounded-full flex items-center justify-center active:opacity-70"
               style={{ backgroundColor: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)" }}
             >
@@ -826,6 +829,7 @@ export default function ItineraryPage() {
               {activeInviteCode && authUser && activeCloudTripId && (
                 <button
                   onClick={() => setInviteOpen(true)}
+                  aria-label="Invite people to this trip"
                   className="w-9 h-9 rounded-full flex items-center justify-center active:opacity-70"
                   style={{ backgroundColor: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)" }}
                 >
@@ -874,6 +878,7 @@ export default function ItineraryPage() {
       <div className="px-4 mb-2">
         <button
           onClick={() => setMapOpen(o => !o)}
+          aria-expanded={mapOpen}
           className="w-full flex items-center justify-between py-3 active:opacity-70"
         >
           <span className="text-[15px] font-semibold" style={{ color: "var(--td-label)" }}>
@@ -902,6 +907,7 @@ export default function ItineraryPage() {
         <button
           className="w-full px-4 py-3 flex items-center justify-between active:opacity-70"
           onClick={() => setLodgingOpen(o => !o)}
+          aria-expanded={lodgingOpen}
         >
           <span className="text-[15px] font-semibold" style={{ color: "var(--td-label)" }}>
             ✈️ Lodging &amp; Flights
@@ -959,6 +965,7 @@ export default function ItineraryPage() {
         <button
           className="w-full px-4 py-3 flex items-center justify-between active:opacity-70"
           onClick={() => setRefineOpen(o => !o)}
+          aria-expanded={refineOpen}
         >
           <span className="text-[15px] font-semibold" style={{ color: "var(--td-label)" }}>
             ✨ Refine this trip
@@ -1017,6 +1024,7 @@ export default function ItineraryPage() {
           <button
             className="w-full px-4 py-3 flex items-center justify-between active:opacity-70"
             onClick={() => setMomentsOpen(o => !o)}
+            aria-expanded={momentsOpen}
           >
             <span className="text-[15px] font-semibold" style={{ color: "var(--td-label)" }}>
               ⭐ Most Memorable Moment

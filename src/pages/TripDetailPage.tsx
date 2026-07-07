@@ -149,6 +149,7 @@ export default function TripDetailPage() {
         {/* Back button */}
         <button
           onClick={() => navigate(-1)}
+          aria-label="Go back"
           className="absolute top-4 left-4 safe-top z-10 w-9 h-9 rounded-full flex items-center justify-center active:opacity-70"
           style={{ backgroundColor: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)" }}
         >
@@ -207,6 +208,7 @@ export default function TripDetailPage() {
           {/* Social actions */}
           <div className="flex items-center gap-4">
             <button onClick={handleLike} disabled={!user}
+              aria-label={liked ? "Unlike this trip" : "Like this trip"}
               className="flex flex-col items-center active:opacity-70">
               <span className="text-[18px]">{liked ? "❤️" : "🤍"}</span>
               <span className="text-[10px] font-semibold" style={{ color: "var(--td-secondary)" }}>{likeCount}</span>
@@ -302,7 +304,7 @@ export default function TripDetailPage() {
 
         {/* Reviews */}
         <div className="flex flex-col gap-3">
-          <p className="text-[12px] uppercase tracking-wide" style={{ color: "var(--td-secondary)" }}>
+          <p className="text-[12px] uppercase tracking-widest font-semibold" style={{ color: "var(--td-secondary)" }}>
             Reviews ({reviews.length})
           </p>
 
@@ -312,7 +314,7 @@ export default function TripDetailPage() {
               <div className="px-4 py-3 flex flex-col gap-2">
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map(i => (
-                    <button key={i} onClick={() => setMyRating(i)} className="text-[22px] active:opacity-70"
+                    <button key={i} onClick={() => setMyRating(i)} aria-label={`Rate ${i} star${i !== 1 ? "s" : ""}`} className="text-[22px] active:opacity-70"
                       style={{ color: i <= myRating ? "#F5A623" : "var(--td-fill)" }}>
                       ★
                     </button>
@@ -343,6 +345,11 @@ export default function TripDetailPage() {
           )}
 
           {/* Review list */}
+          {reviews.length === 0 && (
+            <p className="text-[13px] text-center py-2" style={{ color: "var(--td-secondary)" }}>
+              No reviews yet{user ? " — be the first to rate this trip." : "."}
+            </p>
+          )}
           {reviews.length > 0 && (
             <div className="rounded-2xl overflow-hidden shadow-sm divide-y"
               style={{ backgroundColor: "var(--td-card)", borderColor: "var(--td-separator)" }}>
@@ -364,7 +371,7 @@ export default function TripDetailPage() {
 
         {/* Comments */}
         <div className="flex flex-col gap-3">
-          <p className="text-[12px] uppercase tracking-wide" style={{ color: "var(--td-secondary)" }}>
+          <p className="text-[12px] uppercase tracking-widest font-semibold" style={{ color: "var(--td-secondary)" }}>
             Comments ({comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0)})
           </p>
 
@@ -397,6 +404,11 @@ export default function TripDetailPage() {
           )}
 
           {/* Comment list */}
+          {comments.length === 0 && (
+            <p className="text-[13px] text-center py-2" style={{ color: "var(--td-secondary)" }}>
+              No comments yet{user ? " — start the conversation." : "."}
+            </p>
+          )}
           {comments.length > 0 && (
             <div className="flex flex-col gap-2">
               {comments.map(c => (

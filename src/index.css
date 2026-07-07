@@ -175,6 +175,12 @@ html::before {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Keyboard focus ring — only shows for keyboard navigation, never on tap/click */
+:focus-visible {
+  outline: 2px solid var(--td-accent, #007AFF);
+  outline-offset: 2px;
+}
+
 
 /* Apple HIG: minimum 44×44pt touch targets */
 button, a, [role="button"], input[type="submit"], input[type="button"] {
