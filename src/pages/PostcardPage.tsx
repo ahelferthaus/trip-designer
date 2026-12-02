@@ -53,7 +53,6 @@ export default function PostcardPage() {
 
   const [step, setStep] = useState<Step>("photo");
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [_photoFile, setPhotoFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [template, setTemplate] = useState<Template>("minimal");
@@ -70,7 +69,6 @@ export default function PostcardPage() {
   const handlePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user || !supabase) return;
-    setPhotoFile(file);
     setUploading(true);
 
     const resized = await resizeImage(file);
@@ -130,7 +128,7 @@ export default function PostcardPage() {
   };
 
   // --- Postcard Preview Component ---
-  const PostcardFront = () => (
+  const postcardFront = (
     <div className="rounded-xl overflow-hidden shadow-xl" style={{ aspectRatio: "6/4" }}>
       {photoUrl ? (
         <img src={photoUrl} alt="Postcard" className="w-full h-full object-cover" />
@@ -142,7 +140,7 @@ export default function PostcardPage() {
     </div>
   );
 
-  const PostcardBack = () => (
+  const postcardBack = (
     <div className="rounded-xl overflow-hidden shadow-xl p-6 flex flex-col justify-between"
       style={{ aspectRatio: "6/4", backgroundColor: t.bg }}>
       <div>
@@ -208,7 +206,7 @@ export default function PostcardPage() {
         {/* Step: Photo */}
         {step === "photo" && (
           <div className="flex-1 flex flex-col items-center justify-center gap-6">
-            <PostcardFront />
+            {postcardFront}
             <button
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
@@ -230,7 +228,7 @@ export default function PostcardPage() {
         {/* Step: Message */}
         {step === "message" && (
           <div className="flex-1 flex flex-col gap-5">
-            <PostcardFront />
+            {postcardFront}
             <textarea
               value={message}
               onChange={e => setMessage(e.target.value.slice(0, 200))}
@@ -255,7 +253,7 @@ export default function PostcardPage() {
         {/* Step: Style */}
         {step === "style" && (
           <div className="flex-1 flex flex-col gap-4">
-            <PostcardBack />
+            {postcardBack}
             <p className="text-[12px] uppercase tracking-widest text-white/40 font-semibold mt-2">Choose a style</p>
             <div className="flex flex-col gap-2">
               {(Object.entries(TEMPLATES) as [Template, typeof TEMPLATES["minimal"]][]).map(([key, val]) => (
@@ -366,9 +364,9 @@ export default function PostcardPage() {
         {step === "preview" && (
           <div className="flex-1 flex flex-col gap-4">
             <p className="text-[12px] uppercase tracking-widest text-white/40 font-semibold text-center">Front</p>
-            <PostcardFront />
+            {postcardFront}
             <p className="text-[12px] uppercase tracking-widest text-white/40 font-semibold text-center mt-2">Back</p>
-            <PostcardBack />
+            {postcardBack}
 
             {error && <p className="text-[13px] text-center" style={{ color: "#FF3B30" }}>{error}</p>}
 

@@ -67,7 +67,7 @@ function drawSlide(
 
     const imgRatio = img.width / img.height;
     const canvasRatio = w / h;
-    let drawW: number, drawH: number, drawX: number, drawY: number;
+    let drawW: number, drawH: number;
 
     if (imgRatio > canvasRatio) {
       drawH = h * scale;
@@ -76,8 +76,8 @@ function drawSlide(
       drawW = w * scale;
       drawH = drawW / imgRatio;
     }
-    drawX = (w - drawW) / 2 - panX;
-    drawY = (h - drawH) / 2 - panY;
+    const drawX = (w - drawW) / 2 - panX;
+    const drawY = (h - drawH) / 2 - panY;
 
     ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
@@ -142,7 +142,7 @@ function drawSlide(
     ctx.font = `italic 36px Georgia, serif`;
     // Word-wrap the quote
     const words = (slide.caption || "").split(" ");
-    let lines: string[] = [];
+    const lines: string[] = [];
     let line = "";
     for (const word of words) {
       const test = line ? `${line} ${word}` : word;

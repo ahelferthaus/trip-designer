@@ -1,5 +1,19 @@
 import { useEffect, useState, useRef } from "react";
 
+function seededValue(index: number, salt: number): number {
+  const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+const STATIC_STARS = Array.from({ length: 80 }, (_, index) => ({
+  id: index,
+  x: seededValue(index, 1) * 100,
+  y: seededValue(index, 2) * 100,
+  size: seededValue(index, 3) * 2 + 1,
+  duration: seededValue(index, 4) * 3 + 2,
+  delay: seededValue(index, 5) * 5,
+}));
+
 /**
  * Renders animated space effects over the background:
  * - Twinkling stars (CSS-only, always visible)
@@ -10,18 +24,6 @@ export default function SpaceEffects() {
   const [shootingStars, setShootingStars] = useState<Array<{ id: number; x: number; y: number; delay: number }>>([]);
   const [comet, setComet] = useState<{ id: number; y: number } | null>(null);
   const nextId = useRef(0);
-
-  // Generate twinkling stars (static, CSS animated) — 80 stars for dense field
-  const stars = useRef(
-    Array.from({ length: 80 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 2 + 1,
-      duration: Math.random() * 3 + 2,
-      delay: Math.random() * 5,
-    }))
-  );
 
   // Shooting stars every 3-5 seconds
   useEffect(() => {
@@ -65,7 +67,7 @@ export default function SpaceEffects() {
     <>
       {/* Twinkling star field */}
       <div className="star-field">
-        {stars.current.map(s => (
+        {STATIC_STARS.map(s => (
           <div
             key={s.id}
             className="star"

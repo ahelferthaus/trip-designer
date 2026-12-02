@@ -1,5 +1,5 @@
 # VYBR Travel — Complete Product Audit & Strategic Plan
-**Date:** March 31, 2026 | **Repo:** github.com/ahelferthaus/trip-designer | **Live:** vybrtravel.com
+**Date:** March 31, 2026 | **Security and model refresh:** December 2, 2026 | **Repo:** github.com/ahelferthaus/trip-designer | **Live:** vybrtravel.com
 
 ---
 
@@ -15,13 +15,13 @@
 | State (gamification) | Zustand | 5.0.12 | With persist middleware to localStorage |
 | Backend | Supabase | 2.100.0 | Auth, Postgres, Realtime, Storage, Edge Functions |
 | Hosting | Vercel + Cloudflare | — | Serverless Functions for AI proxy |
-| AI Primary | OpenAI GPT-4o | — | Server-side via Vercel `/api/generate` |
-| AI Fallback | Claude Sonnet 4.5, Gemini 2.0 Flash | — | Client-side fallback (disabled in prod) |
+| AI Primary | OpenAI GPT-6.2 Sol | — | Configurable server-side default via Vercel `/api/generate` |
+| AI Fallback | Claude Sonnet 5, Gemini 3.8 Flash | — | Configurable server-side fallbacks |
 | Maps | Mapbox GL JS | 3.20.0 | 3D globe, satellite, outdoor styles |
 | Geocoding | Mapbox + Nominatim | — | Shared cache, provider abstraction |
 | PDF | jsPDF + html2canvas | — | Photo book export |
 | Video | Canvas API + MediaRecorder | — | Trip movie generation |
-| Print | Lulu API (books), Thanks.io (postcards) | — | Physical product ordering |
+| Print | Lulu API (books), Thanks.io (postcards) | — | Server integration; launch-gated until checkout safeguards are complete |
 
 ---
 
@@ -31,7 +31,7 @@
 
 **Trip Planning Pipeline**
 - 8-step intake wizard: destination, dates (side-by-side calendars), group, transport mode, budget, vibes, notes/dietary/mobility, review
-- AI itinerary generation via GPT-4o with 12 travel theme prompts
+- AI itinerary generation via authenticated server endpoints with 12 travel theme prompts
 - Itinerary refinement via natural language ("make day 2 more relaxed")
 - Travel DNA: pre-fills defaults after 3+ trips
 - 126 seed trip definitions across 8 categories
@@ -59,8 +59,8 @@
 
 **Media Creation**
 - Per-activity photo uploads with client-side resize
-- Auto-generated photo books (2 templates, PDF export, Lulu print)
-- Postcards (3 templates, email/SMS/print delivery)
+- Auto-generated photo books (2 templates and PDF export; Lulu ordering is launch-gated)
+- Postcards (3 templates, email/SMS delivery; physical delivery is launch-gated)
 - Trip movies (Canvas+MediaRecorder, Ken Burns effect, 9:16 vertical)
 
 **Gamification**
@@ -101,12 +101,12 @@
 
 | Feature | VYBR Advantage |
 |---------|---------------|
-| AI itinerary generation | Multi-LLM with auto-fallback (GPT-4o/Claude/Gemini) |
+| AI itinerary generation | Multi-provider server cascade with configurable models |
 | Group voting on activities | Real-time collaborative voting, write-ins |
 | Travel themes | 12 specialized themes (soccer, skiing, college tour, etc.) |
 | Wes Anderson design themes | 11 visual themes — unique differentiator |
-| Photo books | In-app generation + physical print ordering |
-| Postcards | Email, SMS, and physical mail |
+| Photo books | In-app generation and PDF export |
+| Postcards | Email and SMS, with a server-side physical-mail integration |
 | Trip movies | Browser-native video generation |
 | Gamification | XP, badges, streaks, daily rewards |
 | Budget planning | Per-person or total, with currency options |
@@ -160,8 +160,8 @@
 - Decompose ItineraryPage.tsx (700+ lines) into sub-components
 
 **7. Security Hardening**
-- Fix RLS policies (owner-based access control)
-- Add CORS restriction on Vercel Functions
+- Audit RLS policies against current owner and collaborator roles
+- Replace instance-local rate limiting with a shared production rate-limit store
 - Atomic like/view count increments (SQL `+1`)
 - Remove dead `src/lib/openai.ts`
 

@@ -1,5 +1,5 @@
 # VYBR Security Remediation — Action Checklist
-**Date:** April 1, 2026
+**Date:** April 1, 2026 | **Code review updated:** December 2, 2026
 **Issue:** OpenAI detected exposed API key in compiled JS bundle and revoked it
 
 ---
@@ -35,6 +35,9 @@ Add these WITHOUT the `VITE_` prefix (server-side only, never sent to browser):
 OPENAI_API_KEY = sk-proj-YOUR-NEW-KEY
 ANTHROPIC_API_KEY = sk-ant-YOUR-NEW-KEY
 GEMINI_API_KEY = AIzaYOUR-NEW-KEY
+SUPABASE_URL = https://YOUR-PROJECT.supabase.co
+SUPABASE_ANON_KEY = YOUR-ANON-KEY
+APP_ORIGIN = https://vybrtravel.com
 ```
 
 These are used by `/api/generate.ts` and `/api/refine.ts` on the server. They cascade: OpenAI → Anthropic → Gemini.
@@ -90,7 +93,14 @@ Test the API: go to `/admin/api-test` and run tests — LLM should return succes
 - [x] `SettingsPage.tsx` — removed VITE_ key name references
 - [x] `api/generate.ts` — cascades OpenAI → Anthropic → Gemini server-side
 - [x] `api/refine.ts` — same cascade
+- [x] AI endpoints require a valid Supabase access token
+- [x] API CORS is restricted to configured application origins
+- [x] Lulu and Thanks.io requests run through authenticated server functions
+- [x] Physical fulfillment stays disabled until checkout, price confirmation, and idempotent ordering exist
+- [x] AI message count and payload sizes are bounded
 - [x] Production bundle verified: zero API key strings
+
+The in-memory request limiter is best-effort per serverless instance. Add a shared rate-limit store before broad public launch.
 
 ## Keys That Are OK to Be Public
 

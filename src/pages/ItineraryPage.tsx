@@ -523,6 +523,17 @@ export default function ItineraryPage() {
   const activeItinerary = savedTrip?.itinerary ?? itinerary;
   const activeForm = savedTrip?.form ?? form;
 
+  // Auto-login for Supabase-authenticated users: skip passcode, use email-derived name
+  useEffect(() => {
+    if (authUser && !currentUser) {
+      const displayName = authUser.user_metadata?.full_name || authUser.email?.split("@")[0] || "User";
+      const activeTripId = tripId ?? savedTrip?.id ?? itinerary?.days[0]?.trip_id ?? "temp";
+      setCurrentUser(displayName, activeTripId);
+      setCurrentUserState({ name: displayName, tripId: activeTripId });
+      setUserSelections(getUserSelections(activeTripId, displayName));
+    }
+  }, [authUser, currentUser, tripId, savedTrip?.id, itinerary]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6"
@@ -605,17 +616,6 @@ export default function ItineraryPage() {
       </div>
     );
   }
-
-  // Auto-login for Supabase-authenticated users: skip passcode, use email-derived name
-  useEffect(() => {
-    if (authUser && !currentUser) {
-      const displayName = authUser.user_metadata?.full_name || authUser.email?.split("@")[0] || "User";
-      const activeTripId = tripId ?? savedTrip?.id ?? itinerary?.days[0]?.trip_id ?? "temp";
-      setCurrentUser(displayName, activeTripId);
-      setCurrentUserState({ name: displayName, tripId: activeTripId });
-      setUserSelections(getUserSelections(activeTripId, displayName));
-    }
-  }, [authUser, currentUser, tripId, savedTrip?.id, itinerary]);
 
   // Login modal
   if (!passcodeVerified && !currentUser) {

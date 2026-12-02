@@ -8,6 +8,13 @@ const REWARD_ICONS: Record<string, string> = {
   "Legendary Badge Progress": "🏆",
 };
 
+const CONFETTI = Array.from({ length: 20 }, (_, index) => ({
+  left: (index * 37) % 100,
+  delay: (index * 0.17) % 2,
+  duration: 2 + ((index * 0.23) % 2),
+  icon: ['🎉', '✨', '🎊', '⭐'][index % 4],
+}));
+
 export default function DailyRewardModal() {
   const { dailyRewards, lastClaimedDate, claimDailyReward, currentStreak } = useGamification();
   const [isOpen, setIsOpen] = useState(false);
@@ -152,17 +159,17 @@ export default function DailyRewardModal() {
             
             {/* Confetti */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              {[...Array(20)].map((_, i) => (
+              {CONFETTI.map((piece, i) => (
                 <div
                   key={i}
                   className="absolute animate-confetti-fall"
                   style={{
-                    left: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 2}s`,
-                    animationDuration: `${2 + Math.random() * 2}s`,
+                    left: `${piece.left}%`,
+                    animationDelay: `${piece.delay}s`,
+                    animationDuration: `${piece.duration}s`,
                   }}
                 >
-                  {['🎉', '✨', '🎊', '⭐'][Math.floor(Math.random() * 4)]}
+                  {piece.icon}
                 </div>
               ))}
             </div>

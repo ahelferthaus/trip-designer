@@ -1,3 +1,5 @@
+import { supabase } from "./supabase";
+
 interface LLMMessage {
   role: "system" | "user" | "assistant";
   content: string;
@@ -8,9 +10,18 @@ async function callSecureAPI(messages: LLMMessage[], endpoint: "/api/generate" |
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 60000); // 60s timeout
   try {
+    if (!supabase) throw new Error("Sign in is not configured");
+    const { data: sessionData, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    const token = sessionData.session?.access_token;
+    if (!token) throw new Error("Sign in to use AI planning");
+
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ messages }),
       signal: controller.signal,
     });

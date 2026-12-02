@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { authenticatedPost } from "./authenticatedFetch";
 
 // --- Data Model ---
 
@@ -125,53 +126,17 @@ async function sendSMSPostcard(postcard: Postcard): Promise<{ success: boolean; 
   return { success: true };
 }
 
-// --- Print Provider (Thanks.io API) ---
-// Docs: https://docs.thanks.io
-// Dashboard: https://app.thanks.io
-
 async function sendPrintPostcard(postcard: Postcard): Promise<{ success: boolean; error?: string }> {
   if (!postcard.recipient_address) return { success: false, error: "No mailing address" };
 
-  const thanksKey = import.meta.env.VITE_THANKS_IO_API_KEY as string | undefined;
-  if (!thanksKey) {
-    return { success: false, error: "Print postcard not configured. Set VITE_THANKS_IO_API_KEY." };
-  }
-
-  const apiBase = "https://api.thanks.io/api/v2";
-
   try {
-    const addr = postcard.recipient_address;
-    const res = await fetch(`${apiBase}/send/postcard`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${thanksKey}`,
-      },
-      body: JSON.stringify({
-        front_image_url: postcard.photo_url,
-        handwriting_style: 0, // 0 = printed text (not handwritten)
-        message: `${postcard.message}\n\nSent with VYBR`,
-        recipients: [
-          {
-            name: postcard.recipient_name,
-            address: addr.street1,
-            address2: addr.street2 || undefined,
-            city: addr.city,
-            state: addr.state,
-            postal_code: addr.postalCode,
-            country: addr.country,
-          },
-        ],
-      }),
+    const result = await authenticatedPost<{ success: boolean; providerId?: string }>("/api/print-postcard", {
+      photoUrl: postcard.photo_url,
+      message: postcard.message,
+      recipientName: postcard.recipient_name,
+      address: postcard.recipient_address,
     });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      return { success: false, error: `Print failed: ${err.message || err.error || res.status}` };
-    }
-
-    const data = await res.json();
-    await markSent(postcard.id, "thanks.io", data.id || data.order_id);
+    await markSent(postcard.id, "thanks.io", result.providerId);
     return { success: true };
   } catch (err) {
     return { success: false, error: `Print failed: ${err instanceof Error ? err.message : "Unknown"}` };

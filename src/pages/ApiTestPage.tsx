@@ -31,9 +31,13 @@ export default function ApiTestPage() {
     // Test LLM via server endpoint (keys hidden server-side)
     updateResult("LLM (Server)", "pending", "Testing...");
     try {
+      const { supabase } = await import("../lib/supabase");
+      const { data } = await supabase?.auth.getSession() ?? { data: { session: null } };
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Sign in before testing the AI endpoint");
       const res = await fetch("/api/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           messages: [
             { role: "system", content: "Return valid JSON only." },

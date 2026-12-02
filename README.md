@@ -1,6 +1,6 @@
 # VYBR Travel
 
-AI-powered travel companion. Plan trips with AI, vote with your group, track your journey, capture photos, create movies, send postcards, and order photo books.
+AI-powered travel companion. Plan trips with AI, vote with your group, track your journey, capture photos, create movies, send postcards, and export photo books.
 
 **Live at [vybrtravel.com](https://vybrtravel.com)**
 
@@ -10,7 +10,7 @@ AI-powered travel companion. Plan trips with AI, vote with your group, track you
 
 ### Pre-Trip: AI-Powered Planning
 - **8-step intake wizard** — Destination, dates, group, transport mode, budget, vibes, dietary/mobility notes, review
-- **Multi-LLM itinerary generation** — GPT-4o primary, Claude Sonnet & Gemini Flash fallback. 3 slots/day (morning, afternoon, evening), 2 options each
+- **Multi-model itinerary generation** — OpenAI primary, Anthropic and Gemini fallback. Model IDs are server-configurable. 3 slots/day (morning, afternoon, evening), 2 options each
 - **12 travel themes** — Soccer, skiing, food & wine, art, history, beach, hiking, nightlife, wellness, photography, college tours, general
 - **Transport mode planning** — Flight, train, car, bus, or mixed baked into the AI prompt
 - **Travel DNA** — After 3+ trips, analyzes your patterns (vibes, budget, transport) and pre-fills defaults
@@ -26,9 +26,9 @@ AI-powered travel companion. Plan trips with AI, vote with your group, track you
 - **Memorable moments** — Each group member shares their trip highlight
 
 ### After-Trip: Create & Share
-- **Photo books** — Auto-generated 20+ page books, 2 templates, PDF export, Lulu print ordering
+- **Photo books** — Auto-generated 20+ page books, 2 templates, and PDF export. Physical ordering remains launch-gated pending checkout safeguards
 - **Trip movies** — Browser-native video generation with Ken Burns effect, 9:16 vertical format
-- **Postcards** — 3 templates, send via email, SMS, or physical mail (Thanks.io)
+- **Postcards** — 3 templates with email and SMS sharing. Physical mail remains launch-gated pending checkout safeguards
 - **VYBR Unpacked** — Year-in-review stats page (trips, days, destinations, vibes)
 
 ### Social
@@ -60,11 +60,11 @@ AI-powered travel companion. Plan trips with AI, vote with your group, track you
 | Frontend | React 19 + TypeScript 5.9, Vite 8, Tailwind CSS 4 |
 | State | React Context (forms, auth, theme) + Zustand (gamification) |
 | Backend | Supabase (Postgres, Auth, Realtime, Storage, Edge Functions) |
-| AI | OpenAI GPT-4o (server), Claude Sonnet 4.5, Gemini 2.0 Flash (fallback) |
+| AI | OpenAI GPT-6.2 Sol, Claude Sonnet 5, Gemini 3.8 Flash (server-side defaults) |
 | Maps | Mapbox GL JS 3.20 (3D globe, satellite, outdoor) |
 | Video | Canvas API + MediaRecorder (zero dependencies) |
 | PDF | jsPDF + html2canvas |
-| Print | Lulu API (photo books), Thanks.io (postcards) |
+| Print | PDF export; Lulu and Thanks.io server integrations behind a launch gate |
 | Hosting | Vercel (Functions + CDN) + Cloudflare (WAF, SSL) |
 
 ---
@@ -117,6 +117,11 @@ VITE_MAP_PROVIDER=mapbox                 # Optional: mapbox | maptiler | google
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...             # Fallback
 GEMINI_API_KEY=AIza...                   # Fallback
+
+# Server-side copies used to verify signed-in users before paid API calls.
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+APP_ORIGIN=https://vybrtravel.com
 ```
 
 See `.env.example` for the full list including print-provider keys.
@@ -130,7 +135,7 @@ npm run build  # Production build
 
 ## Deploy
 
-Push to `main` → Vercel auto-deploys. Set `OPENAI_API_KEY` (without `VITE_` prefix) in Vercel env vars for server-side AI.
+Push to `main` → Vercel auto-deploys. Configure the server variables in `.env.example`. Paid AI and print endpoints require a valid Supabase session. Keep all provider credentials server-side.
 
 ---
 

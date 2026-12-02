@@ -73,18 +73,6 @@ export default function LiveRouteMap({ routes, followLat, followLng, height = "1
     return () => { m.remove(); map.current = null; };
   }, []);
 
-  // Update routes for all users
-  useEffect(() => {
-    const m = map.current;
-    if (!m || !m.isStyleLoaded()) {
-      // Retry after map loads
-      const handler = () => { if (map.current) updateRoutes(map.current, routes); };
-      m?.on("load", handler);
-      return;
-    }
-    updateRoutes(m, routes);
-  }, [routes]);
-
   function updateRoutes(m: mapboxgl.Map, userRoutes: UserRoute[]) {
     userRoutes.forEach((route, idx) => {
       const color = MEMBER_COLORS[idx % MEMBER_COLORS.length];
@@ -166,6 +154,18 @@ export default function LiveRouteMap({ routes, followLat, followLng, height = "1
       }
     });
   }
+
+  // Update routes for all users
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !m.isStyleLoaded()) {
+      // Retry after map loads
+      const handler = () => { if (map.current) updateRoutes(map.current, routes); };
+      m?.on("load", handler);
+      return;
+    }
+    updateRoutes(m, routes);
+  }, [routes]);
 
   // Camera follow
   useEffect(() => {

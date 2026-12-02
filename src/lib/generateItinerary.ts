@@ -107,7 +107,7 @@ Rules:
   let result: GeneratedItinerary;
   try {
     result = JSON.parse(cleaned) as GeneratedItinerary;
-  } catch (err) {
+  } catch {
     console.error("JSON parse failed. Raw response:", cleaned.slice(0, 500));
     throw new Error("AI returned invalid data. Please try again.");
   }

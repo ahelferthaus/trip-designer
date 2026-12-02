@@ -1,10 +1,10 @@
-// Supabase Edge Function: Generate Itinerary
-// This runs server-side so your OpenAI key stays secure
+// Legacy Supabase Edge Function: Generate Itinerary
+// The web app uses the authenticated Vercel /api/generate endpoint.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': Deno.env.get('APP_ORIGIN') || 'https://vybrtravel.com',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
@@ -91,7 +91,7 @@ Respond in JSON format matching this structure:
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o',
+        model: Deno.env.get('OPENAI_MODEL') || 'gpt-6.2-sol',
         messages: [
           {
             role: 'system',
@@ -102,7 +102,6 @@ Respond in JSON format matching this structure:
             content: prompt
           }
         ],
-        temperature: 0.7,
         response_format: { type: 'json_object' }
       }),
     });
