@@ -499,8 +499,8 @@ export default function ItineraryPage() {
       setRefineOpen(false);
       setRefineText("");
       showToast("Trip updated!");
-    } catch {
-      showToast("Refinement failed. Try again.");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Refinement failed. Try again.");
     } finally {
       setRefining(false);
     }

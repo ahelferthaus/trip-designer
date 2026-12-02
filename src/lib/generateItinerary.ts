@@ -93,7 +93,7 @@ Rules:
     ]);
   } catch (err) {
     console.error("LLM call failed:", err);
-    throw new Error("AI generation failed. Check your API keys and try again.");
+    throw err instanceof Error ? err : new Error("AI generation is temporarily unavailable");
   }
 
   console.log(`LLM responded in ${((Date.now() - startTime) / 1000).toFixed(1)}s`);
